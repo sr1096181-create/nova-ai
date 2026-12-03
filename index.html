@@ -1,7 +1,196 @@
-  <script>
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>NOVA AI – Your Smart AI Assistant</title>
+  <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+  <style>
+    :root { --bg:#070a12; --sb:#0d1220; --card:#131a2e; --bd:#222e4d; --txt:#f1f5f9; --mut:#94a3b8; }
+    body.light { --bg:#f1f5f9; --sb:#ffffff; --card:#ffffff; --bd:#dbe3f0; --txt:#0f172a; --mut:#64748b; }
+    * { box-sizing:border-box; margin:0; padding:0; font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; }
+    html, body { width:100%; height:100dvh; overflow:hidden; background:var(--bg); color:var(--txt); display:flex; flex-direction:column; }
+    header { padding:10px 14px; background:var(--sb); border-bottom:1px solid var(--bd); display:flex; justify-content:space-between; align-items:center; flex-shrink:0; }
+    .brand { display:flex; align-items:center; gap:9px; }
+    .logo-b { width:34px; height:34px; border-radius:10px; background:linear-gradient(135deg,#3b82f6,#8b5cf6); display:flex; align-items:center; justify-content:center; font-weight:900; color:#fff; }
+    .brand h1 { font-size:1.05rem; font-weight:800; background:linear-gradient(90deg,#60a5fa,#a78bfa); -webkit-background-clip:text; -webkit-text-fill-color:transparent; }
+    .ibtn { min-height:36px; background:var(--card); border:1px solid var(--bd); color:var(--txt); padding:6px 10px; border-radius:10px; font-size:0.8rem; font-weight:600; cursor:pointer; }
+    .lpill { min-height:36px; background:linear-gradient(135deg,#10b981,#059669); color:#fff; border:none; padding:6px 12px; border-radius:999px; font-size:0.78rem; font-weight:700; cursor:pointer; }
+    main { flex:1; min-height:0; display:flex; flex-direction:column; overflow:hidden; }
+    .view { display:none; flex:1; min-height:0; flex-direction:column; overflow:hidden; }
+    .view.active { display:flex; }
+    .spad { flex:1; overflow-y:auto; padding:14px; display:flex; flex-direction:column; gap:12px; }
+    .cbanner { background:linear-gradient(135deg,rgba(16,185,129,0.18),rgba(59,130,246,0.22)); border:1px solid rgba(52,211,153,0.4); border-radius:16px; padding:14px; display:flex; justify-content:space-between; align-items:center; gap:10px; cursor:pointer; }
+    .askbox { background:var(--card); border:1px solid var(--bd); border-radius:14px; padding:8px 10px; display:flex; gap:7px; align-items:center; }
+    .askbox input { border:none; background:transparent; color:var(--txt); flex:1; font-size:0.88rem; outline:none; }
+    .grid { display:grid; grid-template-columns:repeat(2,1fr); gap:10px; }
+    .ccard { background:var(--card); border:1px solid var(--bd); border-radius:14px; padding:12px; cursor:pointer; display:flex; flex-direction:column; gap:4px; }
+    .ccard h3 { font-size:0.85rem; } .ccard p { font-size:0.72rem; color:var(--mut); }
+    .feed { flex:1; min-height:0; overflow-y:auto; padding:12px; display:flex; flex-direction:column; gap:11px; }
+    .msg { max-width:91%; padding:11px 13px; border-radius:16px; font-size:0.9rem; line-height:1.55; word-wrap:break-word; }
+    .msg.ai { align-self:flex-start; background:var(--card); border:1px solid var(--bd); border-bottom-left-radius:4px; }
+    .msg.user { align-self:flex-end; background:linear-gradient(135deg,#2563eb,#7c3aed); color:#fff; border-bottom-right-radius:4px; }
+    .msg pre { background:#05080f; color:#e2e8f0; border-radius:9px; padding:28px 10px 10px; overflow-x:auto; margin:7px 0; position:relative; font-size:0.79rem; }
+    .cpbtn { position:absolute; top:5px; right:5px; background:#1e293b; color:#93c5fd; border:none; padding:3px 8px; border-radius:5px; font-size:0.68rem; cursor:pointer; }
+    .bar { margin-top:8px; padding-top:6px; border-top:1px solid rgba(148,163,184,0.16); display:flex; flex-wrap:wrap; gap:5px; }
+    .chip { min-height:28px; background:rgba(148,163,184,0.16); border:none; color:var(--txt); padding:4px 9px; border-radius:7px; font-size:0.72rem; font-weight:600; cursor:pointer; text-decoration:none; display:inline-flex; align-items:center; }
+    .comp { padding:8px 10px 9px; background:var(--sb); border-top:1px solid var(--bd); flex-shrink:0; }
+    .modes { display:flex; gap:5px; overflow-x:auto; padding-bottom:7px; }
+    .mpill { white-space:nowrap; padding:5px 11px; border-radius:999px; border:1px solid var(--bd); background:var(--card); color:var(--mut); font-size:0.74rem; font-weight:600; cursor:pointer; }
+    .mpill.active { background:linear-gradient(135deg,#2563eb,#7c3aed); color:#fff; border-color:transparent; }
+    .inrow { display:flex; gap:6px; align-items:center; }
+    .inrow textarea { flex:1; min-width:0; background:var(--card); border:1px solid var(--bd); color:var(--txt); padding:10px 12px; border-radius:18px; font-size:0.9rem; resize:none; max-height:90px; outline:none; }
+    .rbtn { width:40px; height:40px; border-radius:50%; border:1px solid var(--bd); background:var(--card); color:var(--txt); font-size:1.05rem; cursor:pointer; flex-shrink:0; display:flex; align-items:center; justify-content:center; }
+    .rbtn.send { background:linear-gradient(135deg,#2563eb,#7c3aed); color:#fff; border:none; }
+    .rbtn.stop { background:#ef4444; color:#fff; border:none; display:none; }
+    nav { display:flex; background:var(--sb); border-top:1px solid var(--bd); padding:5px 0 7px; flex-shrink:0; }
+    .navb { flex:1; background:none; border:none; color:var(--mut); display:flex; flex-direction:column; align-items:center; gap:2px; font-size:0.68rem; font-weight:600; cursor:pointer; }
+    .navb span { font-size:1.15rem; } .navb.active { color:#60a5fa; }
+    #sbBg { display:none; position:fixed; inset:0; background:rgba(0,0,0,0.6); z-index:80; }
+    #sbBg.show { display:block; }
+    aside { position:fixed; inset:0 auto 0 0; width:270px; background:var(--sb); border-right:1px solid var(--bd); display:flex; flex-direction:column; transform:translateX(-100%); transition:transform 0.25s; z-index:90; }
+    aside.open { transform:translateX(0); }
+    .citem { min-height:38px; padding:7px 9px; border-radius:9px; display:flex; justify-content:space-between; align-items:center; gap:5px; font-size:0.82rem; cursor:pointer; }
+    .citem.active { background:rgba(59,130,246,0.16); border:1px solid rgba(59,130,246,0.4); font-weight:600; }
+    .panel { background:var(--card); border:1px solid var(--bd); border-radius:14px; padding:13px; display:flex; flex-direction:column; gap:9px; }
+    .panel input, .panel select, .panel textarea { width:100%; padding:9px 11px; border-radius:10px; border:1px solid var(--bd); background:var(--bg); color:var(--txt); font-size:0.86rem; }
+    .bpri { min-height:38px; background:linear-gradient(135deg,#2563eb,#7c3aed); color:#fff; border:none; padding:8px 13px; border-radius:10px; font-size:0.82rem; font-weight:700; cursor:pointer; }
+    #callOverlay { position:fixed; inset:0; background:radial-gradient(circle at top,#131f42,#05070d 80%); z-index:120; display:none; flex-direction:column; justify-content:space-between; align-items:center; padding:28px 16px; text-align:center; color:#fff; }
+    #callOverlay.open { display:flex; }
+    .orb { width:96px; height:96px; border-radius:50%; background:linear-gradient(135deg,#2563eb,#7c3aed); display:flex; align-items:center; justify-content:center; font-size:2.1rem; font-weight:900; box-shadow:0 0 32px rgba(59,130,246,0.65); }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <button class="ibtn" onclick="toggleSb()">☰</button>
+      <div class="logo-b">N</div>
+      <div><h1>NOVA AI</h1><span style="font-size:0.68rem;color:#10b981;font-weight:600;">● Connected</span></div>
+    </div>
+    <div style="display:flex;gap:6px;align-items:center;">
+      <button class="ibtn" id="themeBtn" onclick="toggleTheme()">☀️</button>
+      <button class="lpill" onclick="startLiveCall()">📞 Live Call</button>
+    </div>
+  </header>
+
+  <main>
+    <section id="view-home" class="view active">
+      <div class="spad">
+        <div class="cbanner" onclick="startLiveCall()">
+          <div><h2 style="font-size:0.96rem;">📞 Nova Live Multilingual Call</h2><p style="font-size:0.74rem;color:var(--mut);">हिन्दी, भोजपुरी, मैथिली, English और বাংলা में बात करें!</p></div>
+          <div style="width:44px;height:44px;border-radius:50%;background:#10b981;display:flex;align-items:center;justify-content:center;font-size:1.25rem;">📞</div>
+        </div>
+        <div class="askbox">
+          <input id="homeQuickIn" placeholder="✨ NOVA AI से कुछ भी पूछें..." onkeydown="if(event.key==='Enter') homeQuickAsk()" />
+          <button class="bpri" onclick="homeQuickAsk()">पूछें ➤</button>
+        </div>
+        <div class="grid">
+          <div class="ccard" onclick="openView('chat');setMode('chat')"><div>💬</div><h3>1. AI Chat</h3><p>हिन्दी, English व गणित के हल</p></div>
+          <div class="ccard" onclick="openView('chat');setMode('image')"><div>🎨</div><h3>2. Image Studio</h3><p>लिखकर नई 4K फोटो बनाएं</p></div>
+          <div class="ccard" onclick="openView('tools')"><div>🎯</div><h3>3. Study & Notes</h3><p>10th, 12th व NDA नोट्स</p></div>
+          <div class="ccard" onclick="openView('chat');document.getElementById('fileIn').click()"><div>📄</div><h3>4. PDF & Photo</h3><p>फाइल या फोटो हल करें</p></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="view-chat" class="view">
+      <div id="chatFeed" class="feed"></div>
+      <div class="comp">
+        <div class="modes">
+          <button class="mpill active" data-m="chat" onclick="setMode('chat')">💬 Chat</button>
+          <button class="mpill" data-m="image" onclick="setMode('image')">🎨 Image</button>
+          <button class="mpill" data-m="file" onclick="document.getElementById('fileIn').click()">📄 PDF / Photo</button>
+        </div>
+        <div id="attStrip" style="display:none;padding:5px 10px;margin-bottom:6px;border-radius:8px;background:rgba(59,130,246,0.14);justify-content:space-between;font-size:0.78rem;color:#60a5fa;">
+          <span id="attLabel">📎 Ready</span>
+          <button onclick="clearAtt()" style="background:none;border:none;color:#ef4444;font-weight:700;">✕</button>
+        </div>
+        <div class="inrow">
+          <input type="file" id="fileIn" accept=".pdf,.txt,.csv,image/*" style="display:none;" onchange="handleUpload(event)" />
+          <button class="rbtn" onclick="document.getElementById('fileIn').click()">📎</button>
+          <button id="chatMicBtn" class="rbtn" onclick="startMic()">🎤</button>
+          <textarea id="promptIn" rows="1" placeholder="NOVA AI से कुछ भी पूछें..." onkeydown="if(event.key==='Enter' && !event.shiftKey){event.preventDefault();sendReq();}"></textarea>
+          <button id="sendBtn" class="rbtn send" onclick="sendReq()">➤</button>
+          <button id="stopBtn" class="rbtn stop" onclick="stopReq()">⏹️</button>
+        </div>
+      </div>
+    </section>
+
+    <section id="view-tools" class="view">
+      <div class="spad">
+        <div class="panel">
+          <h3>🎓 Smart Study Mode (10th, 12th & NDA)</h3>
+          <select id="stClass"><option>Class 10th</option><option>Class 12th</option><option>NDA Exam</option></select>
+          <input id="stTopic" placeholder="Chapter लिखें (जैसे: Trigonometry, प्रकाश)..." />
+          <button class="bpri" onclick="launchStudy()">📝 Generate Revision Notes</button>
+        </div>
+        <div class="panel">
+          <h3>🎨 Quick AI Image Generator</h3>
+          <textarea id="studioPromptIn" rows="2" placeholder="कैसी फोटो बनानी है लिखें..."></textarea>
+          <button class="bpri" onclick="generateFromTools()">✨ Generate Image</button>
+        </div>
+      </div>
+    </section>
+
+    <section id="view-settings" class="view">
+      <div class="spad">
+        <div class="panel">
+          <h3>🔌 Server & AI Settings</h3>
+          <input id="wUrlIn" type="url" placeholder="https://nova-ai-api.sr1096181.workers.dev" />
+          <select id="chatModelSel">
+            <option value="openrouter/free">🔀 openrouter/free (Auto Router)</option>
+            <option value="google/gemma-4-26b-a4b-it:free">💎 Google Gemma 4 26B</option>
+          </select>
+          <button class="bpri" onclick="saveSettings()">💾 Save Settings</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <nav>
+    <button class="navb active" data-v="home" onclick="openView('home')"><span>🏠</span>Home</button>
+    <button class="navb" data-v="chat" onclick="openView('chat')"><span>💬</span>Chat</button>
+    <button class="navb" data-v="tools" onclick="openView('tools')"><span>🧰</span>Tools</button>
+    <button class="navb" data-v="settings" onclick="openView('settings')"><span>⚙️</span>Settings</button>
+  </nav>
+
+  <div id="sbBg" onclick="toggleSb(false)"></div>
+  <aside id="sidebar">
+    <div style="padding:12px;border-bottom:1px solid var(--bd);display:flex;flex-direction:column;gap:8px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;"><strong>🕒 Chat History</strong><button class="ibtn" onclick="toggleSb(false)">✕</button></div>
+      <button class="bpri" style="width:100%;" onclick="newChat()">+ New Chat</button>
+      <input id="searchHist" placeholder="🔍 Search chats..." oninput="renderSidebar()" style="padding:7px 9px;border-radius:9px;border:1px solid var(--bd);background:var(--card);color:var(--txt);font-size:0.78rem;" />
+    </div>
+    <div id="chatList" style="flex:1;overflow-y:auto;padding:8px;display:flex;flex-direction:column;gap:5px;"></div>
+  </aside>
+
+  <div id="callOverlay">
+    <div><div style="font-size:0.72rem;color:#94a3b8;">🔒 NOVA LIVE CALL</div><h2>NOVA AI</h2><div id="callTimer" style="color:#34d399;font-weight:700;">00:00</div></div>
+    <div style="display:flex;flex-direction:column;align-items:center;gap:12px;width:100%;">
+      <div class="orb" onclick="listenCallTurn()">N</div>
+      <div id="callStatus" style="font-size:0.86rem;color:#cbd5e1;">कॉल जुड़ रही है...</div>
+      <div id="callCaps" style="width:92%;max-height:105px;overflow-y:auto;background:rgba(15,23,42,0.8);padding:10px;border-radius:12px;font-size:0.88rem;">नमस्ते!</div>
+      <button id="callMicBtn" onclick="listenCallTurn()" style="padding:10px 18px;border-radius:999px;border:1px solid #3b82f6;background:rgba(59,130,246,0.25);color:#93c5fd;font-weight:700;">🎤 बोलने के लिए दबाएं</button>
+      <div style="display:flex;gap:6px;width:92%;max-width:380px;">
+        <input id="callTypeIn" placeholder="यहाँ लिखकर भी बात करें..." style="flex:1;padding:9px 12px;border-radius:999px;border:1px solid #334155;background:#0f172a;color:#fff;font-size:0.84rem;" onkeydown="if(event.key==='Enter') sendCallTyped()" />
+        <button onclick="sendCallTyped()" style="padding:0 14px;border-radius:999px;border:none;background:#10b981;color:#fff;font-weight:700;">➤</button>
+      </div>
+    </div>
+    <div style="display:flex;gap:12px;align-items:center;">
+      <select id="callLangSel" style="padding:9px 12px;border-radius:999px;background:#1e293b;color:#fff;border:1px solid #334155;">
+        <option value="hi-IN|pure Devanagari Hindi">🇮🇳 हिन्दी</option>
+        <option value="hi-IN|sweet Bhojpuri in Devanagari">🌾 भोजपुरी</option>
+        <option value="hi-IN|polite Maithili in Devanagari">🪷 मैथिली</option>
+        <option value="en-IN|natural English">🇬🇧 English</option>
+      </select>
+      <button onclick="endLiveCall()" style="width:56px;height:56px;border-radius:50%;border:none;background:#ef4444;color:#fff;font-size:1.3rem;">📵</button>
+    </div>
+  </div>
+    <script>
     if (window.pdfjsLib) pdfjsLib.GlobalWorkerOptions.workerSrc = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
     let WORKER_URL = localStorage.getItem("nova_worker_url") || "https://nova-ai-api.sr1096181.workers.dev";
-    let chats = [], memories = [], curChatId = null, mode = "chat", att = null, abortCtrl = null, isSending = false;
+    let chats = [], curChatId = null, mode = "chat", att = null, abortCtrl = null, isSending = false;
 
     function copyText(text, btn) {
       const done = () => { if (btn) { const o = btn.textContent; btn.textContent = "✅ Copied"; setTimeout(() => btn.textContent = o, 1400); } };
@@ -14,8 +203,6 @@
       document.getElementById("wUrlIn").value = WORKER_URL;
       document.getElementById("chatModelSel").value = localStorage.getItem("nova_chat_m") || "openrouter/free";
       chats = JSON.parse(localStorage.getItem("nova_v5_chats") || "[]");
-      memories = JSON.parse(localStorage.getItem("nova_v5_mems") || "[]");
-      renderMem();
       if (!chats.length) newChat(false); else selectChat(chats[0].id);
     });
 
@@ -32,16 +219,7 @@
     }
     function toggleTheme() { const l = document.body.classList.toggle("light"); localStorage.setItem("nova_theme", l ? "light" : "dark"); document.getElementById("themeBtn").textContent = l ? "🌙" : "☀️"; }
     function saveSettings() { WORKER_URL = document.getElementById("wUrlIn").value.trim(); localStorage.setItem("nova_worker_url", WORKER_URL); localStorage.setItem("nova_chat_m", document.getElementById("chatModelSel").value); alert("✅ Saved!"); }
-    function saveStore() { try { localStorage.setItem("nova_v5_chats", JSON.stringify(chats.slice(0, 25))); localStorage.setItem("nova_v5_mems", JSON.stringify(memories)); } catch {} }
-    function addMem() { const i = document.getElementById("memIn"); if (!i.value.trim()) return; memories.push(i.value.trim()); i.value = ""; saveStore(); renderMem(); }
-    function renderMem() {
-      const box = document.getElementById("memList"); box.innerHTML = "";
-      memories.forEach((m, i) => {
-        const d = document.createElement("div"); d.style.cssText = "display:flex;justify-content:space-between;padding:6px 8px;background:var(--bg);border-radius:8px;font-size:0.8rem;";
-        d.innerHTML = `<span>🧠 ${m}</span><button class="chip" onclick="memories.splice(${i},1);saveStore();renderMem();">✕</button>`;
-        box.appendChild(d);
-      });
-    }
+    function saveStore() { try { localStorage.setItem("nova_v5_chats", JSON.stringify(chats.slice(0, 25))); } catch {} }
     function newChat(sw = true) {
       stopReq(); clearAtt(); if (sw) openView("chat");
       if (chats.length && !chats[0].messages.length) { selectChat(chats[0].id); toggleSb(false); return; }
@@ -71,13 +249,12 @@
       ev.target.value = "";
     }
     function clearAtt() { att = null; document.getElementById("attStrip").style.display = "none"; }
-        function renderMd(el, raw) {
+    function renderMd(el, raw) {
       el.innerHTML = window.marked ? marked.parse(String(raw || "")) : String(raw || "");
       el.querySelectorAll("pre").forEach(pre => {
         const code = pre.querySelector("code")?.textContent || pre.textContent;
         const b = document.createElement("button"); b.className = "cpbtn"; b.textContent = "Copy"; b.onclick = () => copyText(code, b); pre.appendChild(b);
       });
-      if (window.renderMathInElement) renderMathInElement(el, { delimiters: [{ left: "$$", right: "$$", display: true }, { left: "$", right: "$", display: false }], throwOnError: false });
     }
     function renderFeed() {
       const feed = document.getElementById("chatFeed"), chat = chats.find(x => x.id === curChatId); feed.innerHTML = "";
@@ -87,22 +264,11 @@
     function addBubble(msg) {
       const feed = document.getElementById("chatFeed");
       if (feed.firstChild && !feed.firstChild.classList?.contains("msg")) feed.innerHTML = "";
-      const div = document.createElement("div"); div.className = "msg " + (msg.role === "user" ? "user" : "ai") + (msg.handwritten ? " handwritten" : "");
+      const div = document.createElement("div"); div.className = "msg " + (msg.role === "user" ? "user" : "ai");
       const body = document.createElement("div"); div.appendChild(body);
       if (msg.role === "user") body.textContent = msg.content;
       else if (msg.image) body.innerHTML = `<img src="${msg.image}" style="max-width:100%;border-radius:10px;" /><div class="bar"><a class="chip" href="${msg.image}" download="nova.png">⬇️ Download</a></div>`;
-      else if (msg.mcqs) {
-        body.innerHTML = "<strong>🎯 MCQ Quiz:</strong>";
-        msg.mcqs.forEach((q, qi) => {
-          const box = document.createElement("div"); box.style.marginTop = "8px"; box.innerHTML = `<strong>Q${qi+1}. ${q.q}</strong>`;
-          q.options.forEach((opt, oi) => {
-            const b = document.createElement("button"); b.className = "mcq-opt"; b.textContent = `${["A","B","C","D"][oi]}. ${opt}`;
-            b.onclick = () => { box.querySelectorAll(".mcq-opt").forEach((x, xi) => { x.disabled = true; if (xi === q.ans) x.classList.add("ok"); else if (xi === oi) x.classList.add("bad"); }); };
-            box.appendChild(b);
-          });
-          body.appendChild(box);
-        });
-      } else {
+      else {
         renderMd(body, msg.content);
         const bar = document.createElement("div"); bar.className = "bar";
         const spk = document.createElement("button"); spk.className = "chip"; spk.textContent = "🔊 Speak"; spk.onclick = () => speakTTS(msg.content);
@@ -112,15 +278,15 @@
       feed.appendChild(div); feed.scrollTop = feed.scrollHeight; return body;
     }
     function homeQuickAsk() { const v = document.getElementById("homeQuickIn").value.trim(); if (!v) return; document.getElementById("homeQuickIn").value = ""; quickPrompt(v); }
-    function quickPrompt(txt, opts = {}) { openView("chat"); document.getElementById("promptIn").value = txt; sendReq(opts); }
+    function quickPrompt(txt) { openView("chat"); document.getElementById("promptIn").value = txt; sendReq(); }
     function stopReq() { if (abortCtrl) abortCtrl.abort(); isSending = false; document.getElementById("sendBtn").style.display = "flex"; document.getElementById("stopBtn").style.display = "none"; }
 
-    async function sendReq(opts = {}) {
+    async function sendReq() {
       if (isSending) return;
-      const inp = document.getElementById("promptIn"), text = (opts.prompt || inp.value).trim();
+      const inp = document.getElementById("promptIn"), text = inp.value.trim();
       if (!text && !att) return;
       const chat = chats.find(x => x.id === curChatId), curAtt = att; clearAtt(); inp.value = "";
-      const uTxt = opts.display || (curAtt ? `📎 [${curAtt.name}]\n${text || "Summarize."}` : text);
+      const uTxt = curAtt ? `📎 [${curAtt.name}]\n${text || "Summarize."}` : text;
       chat.messages.push({ role: "user", content: uTxt });
       if (chat.title === "New Chat") chat.title = uTxt.slice(0, 30);
       saveStore(); renderSidebar(); addBubble({ role: "user", content: uTxt });
@@ -128,8 +294,6 @@
       const tempBody = addBubble({ role: "assistant", content: "⏳ NOVA AI सोच रहा है..." });
       isSending = true; document.getElementById("sendBtn").style.display = "none"; document.getElementById("stopBtn").style.display = "flex";
       abortCtrl = new AbortController();
-      let sys = `You are NOVA AI, a helpful assistant. ${memories.length ? "Memories: " + memories.join("; ") : ""}`;
-      if (opts.isQuiz) sys = "Return ONLY a JSON array: [{\"q\":\"Question\",\"options\":[\"A\",\"B\",\"C\",\"D\"],\"ans\":0}]";
 
       try {
         if (mode === "image") {
@@ -145,8 +309,8 @@
           if (d.reply) { chat.messages.push({ role: "assistant", content: rep }); saveStore(); }
           return;
         }
-        const msgList = curAtt?.kind === "doc" ? [{ role: "user", content: `DOC:\n${curAtt.text.slice(0, 12000)}\n\nQ: ${text || "Summarize."}` }] : opts.isQuiz ? [{ role: "user", content: text }] : chat.messages.slice(-8);
-        const res = await fetch(WORKER_URL, { method: "POST", headers: { "Content-Type": "application/json" }, signal: abortCtrl.signal, body: JSON.stringify({ action: "chat", model: document.getElementById("chatModelSel").value, system: sys, messages: msgList }) });
+        const msgList = curAtt?.kind === "doc" ? [{ role: "user", content: `DOC:\n${curAtt.text.slice(0, 12000)}\n\nQ: ${text || "Summarize."}` }] : chat.messages.slice(-8);
+        const res = await fetch(WORKER_URL, { method: "POST", headers: { "Content-Type": "application/json" }, signal: abortCtrl.signal, body: JSON.stringify({ action: "chat", model: document.getElementById("chatModelSel").value, messages: msgList }) });
         if (!(res.headers.get("Content-Type") || "").includes("text/event-stream")) {
           const d = await res.json(); const rep = d.reply || `⚠️ ${d.error || "Error"}`; renderMd(tempBody, rep);
           if (d.reply) { chat.messages.push({ role: "assistant", content: rep }); saveStore(); }
@@ -163,80 +327,40 @@
             }
           }
         }
-        if (full.trim()) {
-          if (opts.isQuiz) {
-            try { const qs = JSON.parse(full.replace(/```json|```/g, "").trim()); chat.messages.push({ role: "assistant", content: "Quiz", mcqs: qs }); saveStore(); renderFeed(); return; } catch {}
-          }
-          chat.messages.push({ role: "assistant", content: full, handwritten: Boolean(opts.handwritten) }); saveStore(); renderFeed();
-        }
+        if (full.trim()) { chat.messages.push({ role: "assistant", content: full }); saveStore(); renderFeed(); }
       } catch (e) { tempBody.textContent = "⚠️ " + e.message; }
       finally { stopReq(); }
     }
 
-    function launchStudy(t) {
-      const c = document.getElementById("stClass").value, s = document.getElementById("stSubj").value, tp = document.getElementById("stTopic").value.trim(), hw = document.getElementById("hwChk").checked;
-      if (!tp) return alert("Topic लिखें।"); setMode("chat");
-      if (t === "quiz") quickPrompt(`Create 5 MCQs for ${c} ${s} on "${tp}" in Hindi/English.`, { isQuiz: true, display: `🎯 ${c} ${s} MCQ: ${tp}` });
-      else quickPrompt(`Write revision notes for "${tp}" (${c} ${s}) in Hindi & English.`, { handwritten: hw, display: `📝 ${c} ${s}: ${tp}` });
-    }
+    function launchStudy() { const c = document.getElementById("stClass").value, tp = document.getElementById("stTopic").value.trim(); if (!tp) return alert("Topic लिखें।"); setMode("chat"); quickPrompt(`Write revision notes for "${tp}" (${c}) in Hindi & English.`); }
     function generateFromTools() { const p = document.getElementById("studioPromptIn").value.trim(); if (!p) return alert("विवरण लिखें।"); setMode("image"); quickPrompt(p); }
 
-    // DIRECT MEDIA RECORDER + WHISPER AI (Works even when Android SpeechRecognition fails)
-    let mediaRec = null, audioChunks = [], recTarget = "";
-
+    let mediaRec = null, audioChunks = [];
     async function toggleAudioRecord(target) {
-      if (mediaRec && mediaRec.state === "recording") {
-        mediaRec.stop();
-        return;
-      }
+      if (mediaRec && mediaRec.state === "recording") { mediaRec.stop(); return; }
       try {
         const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-        audioChunks = [];
-        recTarget = target;
-        mediaRec = new MediaRecorder(stream);
+        audioChunks = []; mediaRec = new MediaRecorder(stream);
         mediaRec.ondataavailable = e => { if (e.data.size > 0) audioChunks.push(e.data); };
         mediaRec.onstop = async () => {
-          stream.getTracks().forEach(t => t.stop());
-          setRecUI(target, false, true);
+          stream.getTracks().forEach(t => t.stop()); setRecUI(target, false, true);
           const blob = new Blob(audioChunks, { type: mediaRec.mimeType || "audio/webm" });
           try {
             const r = await fetch(WORKER_URL, { method: "POST", headers: { "X-Action": "transcribe" }, body: blob });
-            const d = await r.json();
-            setRecUI(target, false, false);
+            const d = await r.json(); setRecUI(target, false, false);
             if (d.text) {
               if (target === "chat") { document.getElementById("promptIn").value = d.text; sendReq(); }
-              else if (target === "call") processCallTurn(d.text);
-            } else {
-              const msg = d.error || "आवाज़ साफ़ सुनाई नहीं दी, कृपया दोबारा बोलें।";
-              if (target === "call") document.getElementById("callStatus").textContent = msg;
-              else alert(msg);
-            }
-          } catch (err) {
-            setRecUI(target, false, false);
-            alert("Voice Server Error: " + err.message);
-          }
+              else processCallTurn(d.text);
+            } else alert(d.error || "आवाज़ साफ़ सुनाई नहीं दी।");
+          } catch (err) { setRecUI(target, false, false); alert("Error: " + err.message); }
         };
-        mediaRec.start();
-        setRecUI(target, true, false);
-      } catch (err) {
-        alert("फोन की मुख्य Settings → Privacy → Microphone access (या Settings → Apps → Chrome → Permissions → Microphone) को चालू करें। (" + err.name + ")");
-      }
+        mediaRec.start(); setRecUI(target, true, false);
+      } catch (err) { alert("फोन Settings → Privacy → Microphone access चालू करें (" + err.name + ")"); }
     }
-
-    function setRecUI(target, recording, processing) {
-      if (target === "chat") {
-        const btn = document.querySelector('.inrow button[onclick="startMic()"]');
-        if (!btn) return;
-        btn.textContent = processing ? "⏳" : recording ? "⏹️" : "🎤";
-        btn.style.background = recording ? "#ef4444" : "";
-        btn.style.color = recording ? "#fff" : "";
-      } else if (target === "call") {
-        const btn = document.querySelector('#callOverlay button[onclick="listenCallTurn()"]');
-        if (btn) btn.textContent = processing ? "⏳ आवाज़ समझ रहा हूँ..." : recording ? "⏹️ बोलना पूरा हुआ — भेजें" : "🎤 बोलने के लिए दबाएं";
-        if (recording) document.getElementById("callStatus").textContent = "🔴 रिकॉर्ड हो रहा है... बोलकर ऊपर बटन दबाएं";
-      }
+    function setRecUI(target, rec, proc) {
+      if (target === "chat") { const b = document.getElementById("chatMicBtn"); b.textContent = proc ? "⏳" : rec ? "⏹️" : "🎤"; b.style.background = rec ? "#ef4444" : ""; }
+      else { const b = document.getElementById("callMicBtn"); b.textContent = proc ? "⏳ समझ रहा हूँ..." : rec ? "⏹️ भेजने के लिए दबाएं" : "🎤 बोलने के लिए दबाएं"; if (rec) document.getElementById("callStatus").textContent = "🔴 रिकॉर्ड हो रहा है..."; }
     }
-
     function startMic() { toggleAudioRecord("chat"); }
 
     function speakTTS(raw, onDone = null) {
@@ -244,7 +368,7 @@
       const clean = String(raw || "").replace(/[*#_`~>\[\]()$]/g, " ").trim();
       if (!clean) { if (onDone) onDone(); return; }
       const u = new SpeechSynthesisUtterance(clean); window.novaU = u;
-      u.lang = /[\u0980-\u09FF]/.test(clean) ? "bn-IN" : /[\u0900-\u097F]/.test(clean) ? "hi-IN" : "en-IN";
+      u.lang = /[\u0900-\u097F]/.test(clean) ? "hi-IN" : "en-IN";
       u.onend = () => { if (onDone) onDone(); }; u.onerror = () => { if (onDone) onDone(); };
       window.speechSynthesis.speak(u);
     }
@@ -257,11 +381,7 @@
       document.getElementById("callCaps").textContent = greet; document.getElementById("callStatus").textContent = "NOVA बोल रहा है...";
       speakTTS(greet, () => { if (inCall) document.getElementById("callStatus").textContent = "नीचे '🎤 बोलने के लिए दबाएं' टच करें"; });
     }
-    function endLiveCall() {
-      inCall = false; window.speechSynthesis.cancel(); clearInterval(callTimer);
-      if (mediaRec && mediaRec.state === "recording") try { mediaRec.stop(); } catch {}
-      document.getElementById("callOverlay").classList.remove("open");
-    }
+    function endLiveCall() { inCall = false; window.speechSynthesis.cancel(); clearInterval(callTimer); if (mediaRec && mediaRec.state === "recording") try { mediaRec.stop(); } catch {} document.getElementById("callOverlay").classList.remove("open"); }
     function listenCallTurn() { if (inCall) toggleAudioRecord("call"); }
     function sendCallTyped() { const i = document.getElementById("callTypeIn"), t = i.value.trim(); if (!t) return; i.value = ""; processCallTurn(t); }
 
